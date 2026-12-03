@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SALES TRACKER — Seguimiento Visual</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">ST</div>
+        <div>
+          <strong>Sales Tracker</strong>
+          <span>Seguimiento diario</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navegación">
+        <button type="button" class="nav-btn active" data-tab="dashboard">Dashboard</button>
+        <button type="button" class="nav-btn" data-tab="setup">Paso a paso / Datos</button>
+      </nav>
+
+      <div class="side-card">
+        <strong>Tip rápido</strong>
+        <p>Sube tu Excel/CSV o usa captura manual. Cambia de pestaña o de día sin esperas.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <div>
+          <h1>Sales Tracker</h1>
+          <p>Ventas, presupuesto y devolución o pérdida por centro</p>
+        </div>
+
+        <div class="header-controls">
+          <select id="periodoSelect" aria-label="Periodo">
+            <option value="semanal" selected>Semanal</option>
+            <option value="mensual">Mensual</option>
+          </select>
+
+          <select id="diaSelect" aria-label="Día" style="display: none;">
+            <option value="todos" selected>Todos los días (acumulado)</option>
+          </select>
+
+          <button type="button" id="repetirAnimBtn" class="btn-soft">Repetir gráfico</button>
+          <button type="button" id="irSetupBtn" class="btn-main">Configurar / Datos</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="tab active">
+        <div id="vistaSubtabs" class="subtabs"></div>
+
+        <div id="kpiGrid" class="kpi-grid"></div>
+
+        <div class="grid-visual">
+          <article id="graficaCard" class="card card-sky">
+            <div class="card-top">
+              <div>
+                <span class="kicker">Comparativa animada</span>
+                <h2>Venta vs. Presupuesto</h2>
+              </div>
+              <div class="legend">
+                <span><i class="dot d-ocean"></i>Venta</span>
+                <span><i class="dot d-sunset"></i>Presupuesto</span>
+              </div>
+            </div>
+            <div id="graficaBarrasWrap" class="chart-box"></div>
+          </article>
+
+          <article id="anilloCard" class="card card-cream ring-card">
+            <div class="card-top">
+              <div>
+                <span class="kicker">Progreso visual</span>
+                <h2 id="tituloAnillo">Alcance de meta</h2>
+              </div>
+              <span id="badgeGlobal" class="chip">—</span>
+            </div>
+
+            <div class="ring-layout">
+              <svg viewBox="0 0 140 140" class="ring-svg" aria-label="Gráfico de anillo">
+                <circle
+                  cx="70"
+                  cy="70"
+                  r="54"
+                  fill="none"
+                  stroke="#f4d9a6"
+                  stroke-width="14"
+                />
+                <circle
+                  id="ringProgress"
+                  cx="70"
+                  cy="70"
+                  r="54"
+                  fill="none"
+                  stroke="url(#gradNature)"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                  transform="rotate(-90 70 70)"
+                  stroke-dasharray="339.29"
+                  stroke-dashoffset="339.29"
+                />
+                <defs>
+                  <linearGradient id="gradNature" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#6fa89f" />
+                    <stop offset="100%" stop-color="#e07a5f" />
+                  </linearGradient>
+                </defs>
+              </svg>
+
+              <div class="ring-stats">
+                <strong id="pctAnilloTexto" class="ring-big">0%</strong>
+                <span id="subAnilloTexto" class="muted">Faltante: $0</span>
+                <div id="devResumenLista" class="dev-list"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-top">
+            <div>
+              <span class="kicker">Tabla detallada</span>
+              <h2>Desempeño por centro</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr id="tablaHead"></tr>
+              </thead>
+              <tbody id="tablaBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="resumenEscritoCard" class="card summary-card">
+          <div class="card-top">
+            <div>
+              <span class="kicker">Resumen en palabras</span>
+              <h2 id="tituloResumenEscrito">Resumen general</h2>
+            </div>
+            <div class="summary-actions">
+              <span id="etiquetaVistaResumen" class="chip">General</span>
+              <button type="button" id="copiarResumenBtn" class="btn-soft btn-sm">Copiar resumen</button>
+            </div>
+          </div>
+          <div id="textoResumenEscrito" class="summary-paragraphs"></div>
+          <p id="msgCopiado" class="copy-feedback" aria-live="polite"></p>
+        </article>
+      </section>
+
+      <!-- SETUP PASO A PASO -->
+      <section id="tab-setup" class="tab">
+        <article class="card hero-setup">
+          <span class="chip">Guía en 3 pasos</span>
+          <h2>Prepara tu seguimiento de ventas paso a paso</h2>
+          <p>
+            Elige cuántos centros tienes, ponles nombre, selecciona qué monitorear y sube tu archivo
+            <strong>Excel / CSV</strong> o llena los datos a mano.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="step-hdr">
+            <span class="step-num">1</span>
+            <div>
+              <h3>Centros de venta y nombres</h3>
+              <p class="muted">Personaliza los nombres de cada centro (por ejemplo: Centro 1, Centro 2, Centro 3).</p>
+            </div>
+          </div>
+
+          <div class="inline-row">
+            <label for="cantidadCentrosSelect">Cantidad de centros:</label>
+            <select id="cantidadCentrosSelect">
+              <option value="1">1 centro</option>
+              <option value="2">2 centros</option>
+              <option value="3" selected>3 centros</option>
+              <option value="4">4 centros</option>
+              <option value="5">5 centros</option>
+            </select>
+          </div>
+
+          <div id="nombresCentrosGrid" class="grid-cards"></div>
+        </article>
+
+        <article class="card">
+          <div class="step-hdr">
+            <span class="step-num">2</span>
+            <div>
+              <h3>¿Qué quieres monitorear?</h3>
+              <p class="muted">Activa o desactiva ventas y devolución o pérdida.</p>
+            </div>
+          </div>
+
+          <div class="checks-grid">
+            <label class="check-box">
+              <input type="checkbox" id="chkVentas" checked />
+              <div>
+                <strong>Ventas y presupuesto</strong>
+                <small>Venta acumulada, presupuesto, % de alcance y faltante.</small>
+              </div>
+            </label>
+
+            <label class="check-box">
+              <input type="checkbox" id="chkDevoluciones" checked />
+              <div>
+                <strong>Devolución o pérdida y % Dev/Pérdida</strong>
+                <small>Monto de devolución o pérdida y su porcentaje sobre la venta.</small>
+              </div>
+            </label>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="step-hdr">
+            <span class="step-num">3</span>
+            <div>
+              <h3>Elige cómo cargar tus datos: Excel/CSV o Manual</h3>
+              <p class="muted">Al subir un archivo se carga directo sin pedirte llenar los campos manuales.</p>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <button type="button" id="modoArchivoBtn" class="switch-btn active">Subir Excel / CSV</button>
+            <button type="button" id="modoManualBtn" class="switch-btn">Captura manual</button>
+          </div>
+
+          <div id="panelArchivo" class="input-panel active">
+            <p class="muted">
+              Acepta archivos <code>.xlsx</code>, <code>.xls</code> o <code>.csv</code>.
+            </p>
+            <div class="inline-row">
+              <input type="file" id="archivoInput" accept=".csv,.xlsx,.xls,text/csv" />
+              <button type="button" id="descargarPlantillaBtn" class="btn-soft">Descargar plantilla CSV</button>
+            </div>
+            <div id="resumenArchivo" class="dev-list"></div>
+            <p id="msgArchivo" class="msg"></p>
+          </div>
+
+          <div id="panelManual" class="input-panel">
+            <p class="muted">Escribe los valores del periodo seleccionado para cada centro.</p>
+            <div id="manualCentrosGrid" class="grid-cards"></div>
+          </div>
+
+          <div class="inline-row end-actions">
+            <button type="button" id="generarBtn" class="btn-main">Generar tablero</button>
+            <button type="button" id="resetBtn" class="btn-soft">Restablecer</button>
+          </div>
+          <p id="msgGeneral" class="msg"></p>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
